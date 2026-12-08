@@ -36,9 +36,10 @@ public class CommentController {
     @ResponseStatus(HttpStatus.CREATED)
     public CommentResponse addReply(
             @PathVariable String commentId,
+            @RequestParam(required = false) String parentReplyId,
             @Valid @RequestBody ReplyRequest request
     ) {
-        return commentService.addReply(commentId, request);
+        return commentService.addReply(commentId, parentReplyId, request);
     }
 
     @DeleteMapping("/{commentId}")

@@ -8,6 +8,7 @@ import ru.mediaportal.mediaportal.dto.VideoResponse;
 import ru.mediaportal.mediaportal.entity.Video;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.VideoMapper;
+import ru.mediaportal.mediaportal.repository.CommentRepository;
 import ru.mediaportal.mediaportal.repository.VideoRepository;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.List;
 public class VideoService {
 
     private final VideoRepository videoRepository;
+    private final CommentRepository commentRepository;
     private final VideoMapper videoMapper;
 
     @Transactional
@@ -59,5 +61,6 @@ public class VideoService {
             throw new ResourceNotFoundException("Видео с id " + id + " не найдено");
         }
         videoRepository.deleteById(id);
+        commentRepository.deleteByContentTypeAndContentId("VIDEO", id);
     }
 }

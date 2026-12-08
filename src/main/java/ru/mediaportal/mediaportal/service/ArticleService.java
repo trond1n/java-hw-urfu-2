@@ -9,6 +9,7 @@ import ru.mediaportal.mediaportal.entity.Article;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.ArticleMapper;
 import ru.mediaportal.mediaportal.repository.ArticleRepository;
+import ru.mediaportal.mediaportal.repository.CommentRepository;
 
 import java.util.List;
 
@@ -17,6 +18,7 @@ import java.util.List;
 public class ArticleService {
 
     private final ArticleRepository articleRepository;
+    private final CommentRepository commentRepository;
     private final ArticleMapper articleMapper;
 
     @Transactional
@@ -28,22 +30,18 @@ public class ArticleService {
 
     @Transactional(readOnly = true)
     public ArticleResponse getById(Long id) {
-        Article article = articleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
+        Article article = articleRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
         return articleMapper.toResponse(article);
     }
 
     @Transactional(readOnly = true)
     public List<ArticleResponse> getAll() {
-        return articleRepository.findAll().stream()
-                .map(articleMapper::toResponse)
-                .toList();
+        return articleRepository.findAll().stream().map(articleMapper::toResponse).toList();
     }
 
     @Transactional
     public ArticleResponse update(Long id, ArticleRequest request) {
-        Article existingArticle = articleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
+        Article existingArticle = articleRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
 
         existingArticle.setTitle(request.title());
         existingArticle.setContent(request.content());
@@ -60,5 +58,7 @@ public class ArticleService {
             throw new ResourceNotFoundException("Статья с id " + id + " не найдена");
         }
         articleRepository.deleteById(id);
+        commentRepository.deleteByContentTypeAndContentId("ARTICLE", id);
     }
+
 }

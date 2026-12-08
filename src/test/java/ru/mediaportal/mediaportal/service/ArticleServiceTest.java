@@ -11,6 +11,7 @@ import ru.mediaportal.mediaportal.entity.Article;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.ArticleMapper;
 import ru.mediaportal.mediaportal.repository.ArticleRepository;
+import ru.mediaportal.mediaportal.repository.CommentRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -31,6 +32,9 @@ class ArticleServiceTest {
 
     @InjectMocks
     private ArticleService articleService;
+
+    @Mock
+    private CommentRepository commentRepository;
 
     @Test
     void create_ShouldSaveAndReturnArticleResponse() {

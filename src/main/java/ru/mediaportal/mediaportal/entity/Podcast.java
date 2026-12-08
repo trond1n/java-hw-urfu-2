@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+import jakarta.persistence.OrderBy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,6 +22,7 @@ public class Podcast {
     @Column(name = "title", nullable = false)
     private String title;
 
+    @OrderBy("episodeNumber ASC")
     @OneToMany(mappedBy = "podcast", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PodcastEpisode> episodes = new ArrayList<>();
 

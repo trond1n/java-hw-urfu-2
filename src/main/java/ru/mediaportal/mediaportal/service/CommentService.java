@@ -7,6 +7,7 @@ import ru.mediaportal.mediaportal.document.Reply;
 import ru.mediaportal.mediaportal.dto.CommentRequest;
 import ru.mediaportal.mediaportal.dto.CommentResponse;
 import ru.mediaportal.mediaportal.dto.ReplyRequest;
+import ru.mediaportal.mediaportal.dto.ReplyResponse;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.repository.ArticleRepository;
 import ru.mediaportal.mediaportal.repository.CommentRepository;
@@ -15,6 +16,7 @@ import ru.mediaportal.mediaportal.repository.VideoRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +36,9 @@ public class CommentService {
         comment.setAuthor(request.author());
         comment.setText(request.text());
         comment.setCreatedAt(LocalDateTime.now());
+        if (request.metadata() != null) {
+            comment.setMetadata(request.metadata());
+        }
 
         return toResponse(commentRepository.save(comment));
     }
@@ -48,12 +53,19 @@ public class CommentService {
                 .toList();
     }
 
-    public CommentResponse addReply(String commentId, ReplyRequest request) {
+    public CommentResponse addReply(String commentId, String parentReplyId, ReplyRequest request) {
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Комментарий с id " + commentId + " не найден"));
 
-        Reply reply = new Reply(request.author(), request.text(), LocalDateTime.now());
-        comment.getReplies().add(reply);
+        Reply newReply = new Reply(request.author(), request.text(), LocalDateTime.now());
+
+        if (parentReplyId == null || parentReplyId.isBlank()) {
+            comment.getReplies().add(newReply);
+        } else {
+            Reply parent = findReplyRecursive(comment.getReplies(), parentReplyId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Ответ с id " + parentReplyId + " не найден"));
+            parent.getReplies().add(newReply);
+        }
 
         return toResponse(commentRepository.save(comment));
     }
@@ -63,6 +75,10 @@ public class CommentService {
             throw new ResourceNotFoundException("Комментарий с id " + commentId + " не найден");
         }
         commentRepository.deleteById(commentId);
+    }
+
+    public void deleteByContent(String contentType, Long contentId) {
+        commentRepository.deleteByContentTypeAndContentId(contentType, contentId);
     }
 
     private void validateContentExists(String contentType, Long contentId) {
@@ -77,6 +93,19 @@ public class CommentService {
         }
     }
 
+    private Optional<Reply> findReplyRecursive(List<Reply> replies, String targetId) {
+        for (Reply reply : replies) {
+            if (targetId.equals(reply.getId())) {
+                return Optional.of(reply);
+            }
+            Optional<Reply> found = findReplyRecursive(reply.getReplies(), targetId);
+            if (found.isPresent()) {
+                return found;
+            }
+        }
+        return Optional.empty();
+    }
+
     private CommentResponse toResponse(Comment comment) {
         return new CommentResponse(
                 comment.getId(),
@@ -85,7 +114,17 @@ public class CommentService {
                 comment.getAuthor(),
                 comment.getText(),
                 comment.getCreatedAt(),
-                comment.getReplies()
+                comment.getMetadata(),
+                mapReplies(comment.getReplies())
         );
+    }
+
+    private List<ReplyResponse> mapReplies(List<Reply> replies) {
+        if (replies == null) {
+            return List.of();
+        }
+        return replies.stream()
+                .map(r -> new ReplyResponse(r.getId(), r.getAuthor(), r.getText(), r.getCreatedAt(), mapReplies(r.getReplies())))
+                .toList();
     }
 }

@@ -10,6 +10,7 @@ import ru.mediaportal.mediaportal.dto.VideoResponse;
 import ru.mediaportal.mediaportal.entity.Video;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.VideoMapper;
+import ru.mediaportal.mediaportal.repository.CommentRepository;
 import ru.mediaportal.mediaportal.repository.VideoRepository;
 
 import java.util.Optional;
@@ -25,6 +26,9 @@ class VideoServiceTest {
 
     @Mock
     private VideoMapper videoMapper;
+
+    @Mock
+    private CommentRepository commentRepository;
 
     @InjectMocks
     private VideoService videoService;

@@ -7,6 +7,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import ru.mediaportal.mediaportal.dto.PodcastEpisodeRequest;
 import ru.mediaportal.mediaportal.dto.PodcastRequest;
@@ -27,8 +28,9 @@ class PodcastIntegrationTest {
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
-    @MockitoBean
-    private CommentRepository commentRepository;
+    @Container
+    @ServiceConnection
+    static MongoDBContainer mongo = new MongoDBContainer("mongo:7");
 
     @Autowired
     private PodcastService podcastService;

@@ -10,6 +10,7 @@ import ru.mediaportal.mediaportal.entity.Podcast;
 import ru.mediaportal.mediaportal.entity.PodcastEpisode;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.PodcastMapper;
+import ru.mediaportal.mediaportal.repository.CommentRepository;
 import ru.mediaportal.mediaportal.repository.PodcastRepository;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.List;
 public class PodcastService {
 
     private final PodcastRepository podcastRepository;
+    private final CommentRepository commentRepository;
     private final PodcastMapper podcastMapper;
 
     @Transactional
@@ -77,5 +79,6 @@ public class PodcastService {
             throw new ResourceNotFoundException("Подкаст с id " + id + " не найден");
         }
         podcastRepository.deleteById(id);
+        commentRepository.deleteByContentTypeAndContentId("PODCAST", id);
     }
 }
