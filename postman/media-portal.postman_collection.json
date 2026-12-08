@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Media Portal API",
-    "description": "Коллекция запросов для тестирования REST API медиа-портала (Статьи, Видео, Подкасты и Эпизоды)",
+    "description": "Коллекция запросов для тестирования REST API медиа-портала (Статьи, Видео, Подкасты, Эпизоды и Вложенные комментарии)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -18,75 +18,45 @@
           "name": "Create Article",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Архитектура Spring Boot приложений\",\n  \"content\": \"Подробный разбор слоистой архитектуры Controller-Service-Repository.\",\n  \"author\": \"Иван Иванов\",\n  \"publishedAt\": \"2026-12-08T15:30:00\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/articles",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "articles"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles"] }
           }
         },
         {
           "name": "Get All Articles",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/articles",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "articles"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles"] }
           }
         },
         {
           "name": "Get Article by ID",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/articles/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "articles", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "1"] }
           }
         },
         {
           "name": "Update Article",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Архитектура Spring Boot (Обновлено)\",\n  \"content\": \"Обновлённый текст статьи с примерами кода.\",\n  \"author\": \"Иван Иванов\",\n  \"publishedAt\": \"2026-12-08T16:00:00\"\n}"
+              "raw": "{\n  \"title\": \"Архитектура Spring Boot (Обновлено)\",\n  \"content\": \"Обновлённый текст статьи.\",\n  \"author\": \"Иван Иванов\",\n  \"publishedAt\": \"2026-12-08T16:00:00\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/articles/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "articles", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "1"] }
           }
         },
         {
           "name": "Delete Article",
           "request": {
             "method": "DELETE",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/articles/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "articles", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "1"] }
           }
         }
       ]
@@ -98,75 +68,45 @@
           "name": "Create Video",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Введение в Docker и Docker Compose\",\n  \"url\": \"https://example.com/videos/docker-intro.mp4\",\n  \"duration\": 2400\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/videos",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "videos"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos"] }
           }
         },
         {
           "name": "Get All Videos",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/videos",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "videos"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos"] }
           }
         },
         {
           "name": "Get Video by ID",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/videos/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "videos", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "1"] }
           }
         },
         {
           "name": "Update Video",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Docker и Docker Compose (Полный курс)\",\n  \"url\": \"https://example.com/videos/docker-full.mp4\",\n  \"duration\": 3600\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/videos/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "videos", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "1"] }
           }
         },
         {
           "name": "Delete Video",
           "request": {
             "method": "DELETE",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/videos/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "videos", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "1"] }
           }
         }
       ]
@@ -178,96 +118,108 @@
           "name": "Create Podcast with Episodes",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Java Backend Podcast\",\n  \"episodes\": [\n    {\n      \"episodeNumber\": 1,\n      \"title\": \"Пилотный выпуск: Spring Boot 4\",\n      \"audioUrl\": \"https://example.com/audio/ep1.mp3\",\n      \"duration\": 1800\n    },\n    {\n      \"episodeNumber\": 2,\n      \"title\": \"Миграции БД с Flyway\",\n      \"audioUrl\": \"https://example.com/audio/ep2.mp3\",\n      \"duration\": 2100\n    }\n  ]\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/podcasts",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "podcasts"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts"] }
           }
         },
         {
           "name": "Get All Podcasts",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/podcasts",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "podcasts"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts"] }
           }
         },
         {
           "name": "Get Podcast by ID",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/podcasts/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "podcasts", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1"] }
           }
         },
         {
           "name": "Update Podcast",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Java & Cloud Podcast\",\n  \"episodes\": [\n    {\n      \"episodeNumber\": 1,\n      \"title\": \"Обновлённый выпуск 1\",\n      \"audioUrl\": \"https://example.com/audio/ep1-v2.mp3\",\n      \"duration\": 1950\n    }\n  ]\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/podcasts/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "podcasts", "1"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1"] }
           }
         },
         {
           "name": "Add Episode to Podcast",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"episodeNumber\": 3,\n  \"title\": \"Тестирование с Testcontainers\",\n  \"audioUrl\": \"https://example.com/audio/ep3.mp3\",\n  \"duration\": 2500\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/podcasts/1/episodes",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "podcasts", "1", "episodes"]
-            }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1/episodes", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1", "episodes"] }
           }
         },
         {
           "name": "Delete Podcast",
           "request": {
             "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments (MongoDB)",
+      "item": [
+        {
+          "name": "Create Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"ARTICLE\",\n  \"contentId\": 1,\n  \"author\": \"Читатель\",\n  \"text\": \"Отличный разбор, всё по делу!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/comments", "host": ["{{baseUrl}}"], "path": ["api", "v1", "comments"] }
+          }
+        },
+        {
+          "name": "Get Comments by Content",
+          "request": {
+            "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/podcasts/1",
+              "raw": "{{baseUrl}}/api/v1/comments?contentType=ARTICLE&contentId=1",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "podcasts", "1"]
+              "path": ["api", "v1", "comments"],
+              "query": [
+                { "key": "contentType", "value": "ARTICLE" },
+                { "key": "contentId", "value": "1" }
+              ]
             }
+          }
+        },
+        {
+          "name": "Add Nested Reply",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"author\": \"Иван Иванов\",\n  \"text\": \"Спасибо за обратную связь!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/comments/{{commentId}}/replies", "host": ["{{baseUrl}}"], "path": ["api", "v1", "comments", "{{commentId}}", "replies"] }
+          }
+        },
+        {
+          "name": "Delete Comment",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/v1/comments/{{commentId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "comments", "{{commentId}}"] }
           }
         }
       ]
