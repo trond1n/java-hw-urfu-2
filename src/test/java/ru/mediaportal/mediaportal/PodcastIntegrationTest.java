@@ -4,13 +4,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import ru.mediaportal.mediaportal.dto.PodcastEpisodeRequest;
 import ru.mediaportal.mediaportal.dto.PodcastRequest;
 import ru.mediaportal.mediaportal.dto.PodcastResponse;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
+import ru.mediaportal.mediaportal.repository.CommentRepository;
 import ru.mediaportal.mediaportal.service.PodcastService;
 
 import java.util.List;
@@ -24,6 +26,9 @@ class PodcastIntegrationTest {
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
+
+    @MockitoBean
+    private CommentRepository commentRepository;
 
     @Autowired
     private PodcastService podcastService;
