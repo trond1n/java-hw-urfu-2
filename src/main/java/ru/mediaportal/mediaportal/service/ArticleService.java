@@ -1,12 +1,12 @@
 package ru.mediaportal.mediaportal.service;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.mediaportal.mediaportal.dto.ArticleRequest;
 import ru.mediaportal.mediaportal.dto.ArticleResponse;
 import ru.mediaportal.mediaportal.entity.Article;
+import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.ArticleMapper;
 import ru.mediaportal.mediaportal.repository.ArticleRepository;
 
@@ -29,7 +29,7 @@ public class ArticleService {
     @Transactional(readOnly = true)
     public ArticleResponse getById(Long id) {
         Article article = articleRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Статья с id " + id + " не найдена"));
+                .orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
         return articleMapper.toResponse(article);
     }
 
@@ -43,7 +43,7 @@ public class ArticleService {
     @Transactional
     public ArticleResponse update(Long id, ArticleRequest request) {
         Article existingArticle = articleRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Статья с id " + id + " не найдена"));
+                .orElseThrow(() -> new ResourceNotFoundException("Статья с id " + id + " не найдена"));
 
         existingArticle.setTitle(request.title());
         existingArticle.setContent(request.content());
@@ -57,7 +57,7 @@ public class ArticleService {
     @Transactional
     public void delete(Long id) {
         if (!articleRepository.existsById(id)) {
-            throw new EntityNotFoundException("Статья с id " + id + " не найдена");
+            throw new ResourceNotFoundException("Статья с id " + id + " не найдена");
         }
         articleRepository.deleteById(id);
     }
