@@ -11,6 +11,7 @@ import ru.mediaportal.mediaportal.dto.PodcastRequest;
 import ru.mediaportal.mediaportal.dto.PodcastResponse;
 import ru.mediaportal.mediaportal.entity.Podcast;
 import ru.mediaportal.mediaportal.entity.PodcastEpisode;
+import ru.mediaportal.mediaportal.exception.ConflictException;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.PodcastMapper;
 import ru.mediaportal.mediaportal.repository.PodcastRepository;
@@ -91,5 +92,31 @@ class PodcastServiceTest {
 
         // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> podcastService.addEpisode(99L, epRequest));
+    }
+
+    @Test
+    void addEpisode_WhenNumberAlreadyExists_ShouldThrowConflict() {
+        Podcast podcast = new Podcast();
+        podcast.setId(1L);
+        PodcastEpisode existing = new PodcastEpisode();
+        existing.setEpisodeNumber(1);
+        podcast.addEpisode(existing);
+        when(podcastRepository.findById(1L)).thenReturn(Optional.of(podcast));
+
+        PodcastEpisodeRequest duplicate = new PodcastEpisodeRequest(1, "Дубль", "https://example.com/d.mp3", 60);
+
+        assertThrows(ConflictException.class, () -> podcastService.addEpisode(1L, duplicate));
+        verify(podcastRepository, never()).save(any());
+    }
+
+    @Test
+    void create_WhenEpisodeNumbersRepeatInRequest_ShouldThrowConflict() {
+        PodcastRequest request = new PodcastRequest("Подкаст", List.of(
+                new PodcastEpisodeRequest(1, "Первый", "https://example.com/a.mp3", 60),
+                new PodcastEpisodeRequest(1, "Дубль", "https://example.com/b.mp3", 60)
+        ));
+
+        assertThrows(ConflictException.class, () -> podcastService.create(request));
+        verify(podcastRepository, never()).save(any());
     }
 }

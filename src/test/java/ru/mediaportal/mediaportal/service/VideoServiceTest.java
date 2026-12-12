@@ -85,7 +85,7 @@ class VideoServiceTest {
     }
 
     @Test
-    void delete_WhenExists_ShouldDeleteVideo() {
+    void delete_WhenExists_ShouldDeleteVideoAndItsComments() {
         // Arrange
         when(videoRepository.existsById(1L)).thenReturn(true);
 
@@ -94,5 +94,6 @@ class VideoServiceTest {
 
         // Assert
         verify(videoRepository).deleteById(1L);
+        verify(commentRepository).deleteByContentTypeAndContentId("VIDEO", 1L);
     }
 }

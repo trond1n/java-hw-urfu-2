@@ -8,12 +8,15 @@ import ru.mediaportal.mediaportal.dto.PodcastRequest;
 import ru.mediaportal.mediaportal.dto.PodcastResponse;
 import ru.mediaportal.mediaportal.entity.Podcast;
 import ru.mediaportal.mediaportal.entity.PodcastEpisode;
+import ru.mediaportal.mediaportal.exception.ConflictException;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
 import ru.mediaportal.mediaportal.mapper.PodcastMapper;
 import ru.mediaportal.mediaportal.repository.CommentRepository;
 import ru.mediaportal.mediaportal.repository.PodcastRepository;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +28,7 @@ public class PodcastService {
 
     @Transactional
     public PodcastResponse create(PodcastRequest request) {
+        checkEpisodeNumbersUnique(request.episodes());
         Podcast podcast = podcastMapper.toEntity(request);
         Podcast savedPodcast = podcastRepository.save(podcast);
         return podcastMapper.toResponse(savedPodcast);
@@ -32,9 +36,7 @@ public class PodcastService {
 
     @Transactional(readOnly = true)
     public PodcastResponse getById(Long id) {
-        Podcast podcast = podcastRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + id + " не найден"));
-        return podcastMapper.toResponse(podcast);
+        return podcastMapper.toResponse(findPodcastOrThrow(id));
     }
 
     @Transactional(readOnly = true)
@@ -46,13 +48,20 @@ public class PodcastService {
 
     @Transactional
     public PodcastResponse update(Long id, PodcastRequest request) {
-        Podcast existingPodcast = podcastRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + id + " не найден"));
+        Podcast existingPodcast = findPodcastOrThrow(id);
+        List<PodcastEpisodeRequest> episodes = request.episodes();
+        checkEpisodeNumbersUnique(episodes);
 
         existingPodcast.setTitle(request.title());
-        existingPodcast.clearEpisodes();
-        if (request.episodes() != null) {
-            for (PodcastEpisodeRequest epReq : request.episodes()) {
+        if (!existingPodcast.getEpisodes().isEmpty()) {
+            existingPodcast.clearEpisodes();
+            if (episodes != null && !episodes.isEmpty()) {
+                // Удаляем старые строки до вставки: номера эпизодов могут совпадать.
+                podcastRepository.flush();
+            }
+        }
+        if (episodes != null) {
+            for (PodcastEpisodeRequest epReq : episodes) {
                 existingPodcast.addEpisode(podcastMapper.toEpisodeEntity(epReq));
             }
         }
@@ -63,8 +72,12 @@ public class PodcastService {
 
     @Transactional
     public PodcastResponse addEpisode(Long podcastId, PodcastEpisodeRequest episodeRequest) {
-        Podcast podcast = podcastRepository.findById(podcastId)
-                .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + podcastId + " не найден"));
+        Podcast podcast = findPodcastOrThrow(podcastId);
+        Integer episodeNumber = episodeRequest.episodeNumber();
+        if (podcast.getEpisodes().stream().anyMatch(episode -> episode.getEpisodeNumber().equals(episodeNumber))) {
+            throw new ConflictException("Эпизод с номером " + episodeNumber
+                    + " уже есть в подкасте с id " + podcastId);
+        }
 
         PodcastEpisode episode = podcastMapper.toEpisodeEntity(episodeRequest);
         podcast.addEpisode(episode);
@@ -80,5 +93,22 @@ public class PodcastService {
         }
         podcastRepository.deleteById(id);
         commentRepository.deleteByContentTypeAndContentId("PODCAST", id);
+    }
+
+    private Podcast findPodcastOrThrow(Long id) {
+        return podcastRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Подкаст с id " + id + " не найден"));
+    }
+
+    private void checkEpisodeNumbersUnique(List<PodcastEpisodeRequest> episodes) {
+        if (episodes == null || episodes.size() < 2) {
+            return;
+        }
+        Set<Integer> seenNumbers = new HashSet<>();
+        for (PodcastEpisodeRequest episode : episodes) {
+            if (!seenNumbers.add(episode.episodeNumber())) {
+                throw new ConflictException("Номер эпизода " + episode.episodeNumber() + " повторяется в запросе");
+            }
+        }
     }
 }

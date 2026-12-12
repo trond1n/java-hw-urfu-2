@@ -8,7 +8,11 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
-    }
+    },
+    { "key": "articleId", "value": "" },
+    { "key": "podcastId", "value": "" },
+    { "key": "commentId", "value": "" },
+    { "key": "replyId", "value": "" }
   ],
   "item": [
     {
@@ -16,6 +20,15 @@
       "item": [
         {
           "name": "Create Article",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('articleId', pm.response.json().id);"]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -37,7 +50,7 @@
           "name": "Get Article by ID",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/articles/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "{{articleId}}"] }
           }
         },
         {
@@ -49,14 +62,14 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Архитектура Spring Boot (Обновлено)\",\n  \"content\": \"Обновлённый текст статьи.\",\n  \"author\": \"Иван Иванов\",\n  \"publishedAt\": \"2026-12-08T16:00:00\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/articles/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "{{articleId}}"] }
           }
         },
         {
           "name": "Delete Article",
           "request": {
             "method": "DELETE",
-            "url": { "raw": "{{baseUrl}}/api/v1/articles/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "{{articleId}}"] }
           }
         }
       ]
@@ -116,6 +129,15 @@
       "item": [
         {
           "name": "Create Podcast with Episodes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('podcastId', pm.response.json().id);"]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -137,7 +159,7 @@
           "name": "Get Podcast by ID",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "{{podcastId}}"] }
           }
         },
         {
@@ -149,7 +171,7 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Java & Cloud Podcast\",\n  \"episodes\": [\n    {\n      \"episodeNumber\": 1,\n      \"title\": \"Обновлённый выпуск 1\",\n      \"audioUrl\": \"https://example.com/audio/ep1-v2.mp3\",\n      \"duration\": 1950\n    }\n  ]\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "{{podcastId}}"] }
           }
         },
         {
@@ -161,14 +183,35 @@
               "mode": "raw",
               "raw": "{\n  \"episodeNumber\": 3,\n  \"title\": \"Тестирование с Testcontainers\",\n  \"audioUrl\": \"https://example.com/audio/ep3.mp3\",\n  \"duration\": 2500\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1/episodes", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1", "episodes"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}/episodes", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "{{podcastId}}", "episodes"] }
+          }
+        },
+        {
+          "name": "Add Duplicate Episode (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Duplicate episode returns 409', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"episodeNumber\": 1,\n  \"title\": \"Дублирующий выпуск\",\n  \"audioUrl\": \"https://example.com/audio/duplicate.mp3\",\n  \"duration\": 60\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}/episodes", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "{{podcastId}}", "episodes"] }
           }
         },
         {
           "name": "Delete Podcast",
           "request": {
             "method": "DELETE",
-            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/podcasts/{{podcastId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "podcasts", "{{podcastId}}"] }
           }
         }
       ]
@@ -178,12 +221,21 @@
       "item": [
         {
           "name": "Create Comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('commentId', pm.response.json().id);"]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"contentType\": \"ARTICLE\",\n  \"contentId\": 1,\n  \"author\": \"Читатель\",\n  \"text\": \"Отличный разбор, всё по делу!\"\n}"
+              "raw": "{\n  \"contentType\": \"ARTICLE\",\n  \"contentId\": {{articleId}},\n  \"author\": \"Читатель\",\n  \"text\": \"Отличный разбор, всё по делу!\",\n  \"metadata\": {\"source\": \"web\", \"rating\": 5}\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/v1/comments", "host": ["{{baseUrl}}"], "path": ["api", "v1", "comments"] }
           }
@@ -193,18 +245,32 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/comments?contentType=ARTICLE&contentId=1",
+              "raw": "{{baseUrl}}/api/v1/comments?contentType=ARTICLE&contentId={{articleId}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "comments"],
               "query": [
                 { "key": "contentType", "value": "ARTICLE" },
-                { "key": "contentId", "value": "1" }
+                { "key": "contentId", "value": "{{articleId}}" }
               ]
             }
           }
         },
         {
-          "name": "Add Nested Reply",
+          "name": "Add Reply (level 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const replies = pm.response.json().replies;",
+                  "  pm.collectionVariables.set('replyId', replies[replies.length - 1].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -213,6 +279,23 @@
               "raw": "{\n  \"author\": \"Иван Иванов\",\n  \"text\": \"Спасибо за обратную связь!\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/v1/comments/{{commentId}}/replies", "host": ["{{baseUrl}}"], "path": ["api", "v1", "comments", "{{commentId}}", "replies"] }
+          }
+        },
+        {
+          "name": "Add Reply (level 2)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"author\": \"Читатель\",\n  \"text\": \"Буду ждать следующую статью!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comments/{{commentId}}/replies?parentReplyId={{replyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "comments", "{{commentId}}", "replies"],
+              "query": [{ "key": "parentReplyId", "value": "{{replyId}}" }]
+            }
           }
         },
         {

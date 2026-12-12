@@ -8,6 +8,7 @@ import ru.mediaportal.mediaportal.dto.PodcastResponse;
 import ru.mediaportal.mediaportal.entity.Podcast;
 import ru.mediaportal.mediaportal.entity.PodcastEpisode;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Component
@@ -35,6 +36,7 @@ public class PodcastMapper {
 
     public PodcastResponse toResponse(Podcast podcast) {
         List<PodcastEpisodeResponse> episodeResponses = podcast.getEpisodes().stream()
+                .sorted(Comparator.comparingInt(PodcastEpisode::getEpisodeNumber))
                 .map(this::toEpisodeResponse)
                 .toList();
         return new PodcastResponse(

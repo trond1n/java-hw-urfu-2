@@ -12,9 +12,11 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import ru.mediaportal.mediaportal.repository.CommentRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -36,6 +38,9 @@ class MediaPortalIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private CommentRepository commentRepository;
 
     @Test
     void fullEndToEndCrudAndCommentsFlow() throws Exception {
@@ -115,5 +120,86 @@ class MediaPortalIntegrationTest {
         // 8. Удаление статьи -> 204 No Content (и каскадное удаление комментариев из MongoDB)
         mockMvc.perform(delete("/api/v1/articles/" + articleId))
                 .andExpect(status().isNoContent());
+
+        assertTrue(commentRepository.findByContentTypeAndContentIdOrderByCreatedAtDesc("ARTICLE", articleId).isEmpty());
+    }
+
+    @Test
+    void podcastEpisodes_ShouldReturnCorrectStatuses() throws Exception {
+        String createJson = """
+                {
+                  "title": "HTTP-подкаст",
+                  "episodes": [
+                    {"episodeNumber": 2, "title": "Второй", "audioUrl": "https://example.com/2.mp3", "duration": 200},
+                    {"episodeNumber": 1, "title": "Первый", "audioUrl": "https://example.com/1.mp3", "duration": 100}
+                  ]
+                }
+                """;
+        MvcResult created = mockMvc.perform(post("/api/v1/podcasts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createJson))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.episodes[0].episodeNumber").value(1))
+                .andExpect(jsonPath("$.episodes[1].episodeNumber").value(2))
+                .andReturn();
+        long podcastId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+        String podcastUrl = "/api/v1/podcasts/" + podcastId;
+
+        String episodeJson = """
+                {"episodeNumber": 1, "title": "Новый первый", "audioUrl": "https://example.com/n.mp3", "duration": 300}
+                """.strip();
+        mockMvc.perform(put(podcastUrl)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"HTTP-подкаст v2\",\"episodes\":[" + episodeJson + "]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.episodes.length()").value(1))
+                .andExpect(jsonPath("$.episodes[0].title").value("Новый первый"));
+
+        mockMvc.perform(post(podcastUrl + "/episodes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(episodeJson))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+
+        mockMvc.perform(put(podcastUrl)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Не должно сохраниться\",\"episodes\":[" + episodeJson + "," + episodeJson + "]}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Номер эпизода 1 повторяется в запросе"));
+
+        mockMvc.perform(get(podcastUrl))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("HTTP-подкаст v2"))
+                .andExpect(jsonPath("$.episodes.length()").value(1));
+    }
+
+    @Test
+    void badRequests_ShouldReturn400WithClearMessage() throws Exception {
+        mockMvc.perform(get("/api/v1/comments"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Отсутствует обязательный параметр запроса: contentType"));
+
+        mockMvc.perform(get("/api/v1/comments").param("contentType", "FOO").param("contentId", "1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Неизвестный тип контента: FOO"));
+
+        mockMvc.perform(get("/api/v1/videos/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Некорректное значение параметра 'id': abc"));
+
+        mockMvc.perform(post("/api/v1/podcasts").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Тело запроса не является корректным JSON или содержит значение неверного типа"));
+
+        mockMvc.perform(post("/api/v1/podcasts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Подкаст\",\"episodes\":[null]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors['episodes[0]']").value("Эпизод не может быть null"));
+
+        mockMvc.perform(get("/api/v1/nope"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Эндпоинт /api/v1/nope не существует"));
     }
 }

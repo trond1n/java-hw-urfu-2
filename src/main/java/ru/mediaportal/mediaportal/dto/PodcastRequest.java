@@ -10,7 +10,6 @@ public record PodcastRequest(
         @NotBlank(message = "Заголовок подкаста не может быть пустым")
         String title,
 
-        @Valid
-        List<PodcastEpisodeRequest> episodes
+        List<@NotNull(message = "Эпизод не может быть null") @Valid PodcastEpisodeRequest> episodes
 ) {
 }

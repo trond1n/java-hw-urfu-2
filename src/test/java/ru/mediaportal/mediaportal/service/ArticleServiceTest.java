@@ -112,4 +112,14 @@ class ArticleServiceTest {
         assertThrows(ResourceNotFoundException.class, () -> articleService.delete(99L));
         verify(articleRepository, never()).deleteById(any());
     }
+
+    @Test
+    void delete_WhenExists_ShouldDeleteArticleAndItsComments() {
+        when(articleRepository.existsById(1L)).thenReturn(true);
+
+        articleService.delete(1L);
+
+        verify(articleRepository).deleteById(1L);
+        verify(commentRepository).deleteByContentTypeAndContentId("ARTICLE", 1L);
+    }
 }

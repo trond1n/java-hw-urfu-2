@@ -77,10 +77,6 @@ public class CommentService {
         commentRepository.deleteById(commentId);
     }
 
-    public void deleteByContent(String contentType, Long contentId) {
-        commentRepository.deleteByContentTypeAndContentId(contentType, contentId);
-    }
-
     private void validateContentExists(String contentType, Long contentId) {
         boolean exists = switch (contentType) {
             case "ARTICLE" -> articleRepository.existsById(contentId);
