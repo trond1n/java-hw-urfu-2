@@ -184,6 +184,8 @@ docker compose down -v
   [media-portal.postman_collection.json](postman/media-portal.postman_collection.json).
 
 Для использования коллекции импортируйте JSON-файл в Postman.
+Коллекцию можно запускать целиком по порядку. **Create Video** сохраняет ID в `videoId` для чтения, обновления и удаления видео.
+**Cleanup → Delete Article** удаляет статью после проверки комментариев.
 Для проверки вложенных ответов выполните **Create Article → Create Comment → Add Reply (level 1) → Add Reply (level 2)**.
 Коллекция подставит ID статьи, комментария и родительского ответа автоматически.
 Для проверки конфликта выполните **Create Podcast with Episodes → Add Duplicate Episode (409)**.

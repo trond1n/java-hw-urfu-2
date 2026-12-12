@@ -43,6 +43,67 @@ class MediaPortalIntegrationTest {
     private CommentRepository commentRepository;
 
     @Test
+    void videoCrud_ShouldPersistChangesAndReturn404AfterDeletion() throws Exception {
+        String videos = "/api/v1/videos";
+        String initial = """
+                {"title":"%s","url":"%s","duration":60}
+                """.formatted("v".repeat(255), "https://example.com/" + "a".repeat(480));
+        MvcResult created = mockMvc.perform(post(videos).contentType(MediaType.APPLICATION_JSON).content(initial))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andReturn();
+        long id = objectMapper.readTree(created.getResponse().getContentAsByteArray()).get("id").asLong();
+        String video = videos + "/" + id;
+
+        mockMvc.perform(get(video))
+                .andExpect(status().isOk())
+                .andExpect(content().json(initial));
+        mockMvc.perform(get(videos))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + id + ")]").isNotEmpty());
+
+        String updated = """
+                {"title":"Updated","url":"https://example.com/new.mp4","duration":90}
+                """;
+        mockMvc.perform(put(video).contentType(MediaType.APPLICATION_JSON).content(updated))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(content().json(updated));
+        mockMvc.perform(get(video))
+                .andExpect(status().isOk())
+                .andExpect(content().json(updated));
+        mockMvc.perform(delete(video)).andExpect(status().isNoContent());
+        mockMvc.perform(get(video))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void oversizedFields_ShouldReturn400WithFieldErrors() throws Exception {
+        String longName = "x".repeat(256);
+        String longUrl = "https://example.com/" + "a".repeat(481);
+        mockMvc.perform(post("/api/v1/articles").contentType(MediaType.APPLICATION_JSON).content("""
+                {"title":"%s","author":"%s","content":"Text","publishedAt":"2026-01-01T12:00:00"}
+                """.formatted(longName, longName)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.title").exists())
+                .andExpect(jsonPath("$.validationErrors.author").exists());
+        mockMvc.perform(post("/api/v1/videos").contentType(MediaType.APPLICATION_JSON).content("""
+                {"title":"%s","url":"%s","duration":60}
+                """.formatted(longName, longUrl)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.title").exists())
+                .andExpect(jsonPath("$.validationErrors.url").exists());
+        mockMvc.perform(post("/api/v1/podcasts").contentType(MediaType.APPLICATION_JSON).content("""
+                {"title":"%s","episodes":[{"episodeNumber":1,"title":"%s","audioUrl":"%s","duration":60}]}
+                """.formatted(longName, longName, longUrl)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.title").exists())
+                .andExpect(jsonPath("$.validationErrors['episodes[0].title']").exists())
+                .andExpect(jsonPath("$.validationErrors['episodes[0].audioUrl']").exists());
+    }
+
+    @Test
     void fullEndToEndCrudAndCommentsFlow() throws Exception {
         // 1. Создание статьи -> 201 Created
         String createArticleJson = """
@@ -97,7 +158,7 @@ class MediaPortalIntegrationTest {
                 .andExpect(jsonPath("$.metadata.rating").value(5))
                 .andReturn();
 
-        String commentId = objectMapper.readTree(commentResult.getResponse().getContentAsString()).get("id").asText();
+        String commentId = objectMapper.readTree(commentResult.getResponse().getContentAsString()).get("id").asString();
 
         // 6. Добавление ответа 1-го уровня -> получаем его replyId
         MvcResult reply1Result = mockMvc.perform(post("/api/v1/comments/" + commentId + "/replies")
@@ -107,7 +168,7 @@ class MediaPortalIntegrationTest {
                 .andReturn();
 
         String reply1Id = objectMapper.readTree(reply1Result.getResponse().getContentAsString())
-                .get("replies").get(0).get("id").asText();
+                .get("replies").get(0).get("id").asString();
 
         // 7. Добавление вложенного ответа 2-го уровня по parentReplyId
         mockMvc.perform(post("/api/v1/comments/" + commentId + "/replies")

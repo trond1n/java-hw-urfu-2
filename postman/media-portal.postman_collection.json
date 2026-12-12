@@ -9,6 +9,7 @@
       "key": "baseUrl",
       "value": "http://localhost:8080"
     },
+    { "key": "videoId", "value": "" },
     { "key": "articleId", "value": "" },
     { "key": "podcastId", "value": "" },
     { "key": "commentId", "value": "" },
@@ -64,13 +65,6 @@
             },
             "url": { "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "{{articleId}}"] }
           }
-        },
-        {
-          "name": "Delete Article",
-          "request": {
-            "method": "DELETE",
-            "url": { "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "{{articleId}}"] }
-          }
         }
       ]
     },
@@ -79,6 +73,15 @@
       "item": [
         {
           "name": "Create Video",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('videoId', pm.response.json().id);"]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -100,7 +103,7 @@
           "name": "Get Video by ID",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/videos/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos/{{videoId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "{{videoId}}"] }
           }
         },
         {
@@ -112,14 +115,14 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Docker и Docker Compose (Полный курс)\",\n  \"url\": \"https://example.com/videos/docker-full.mp4\",\n  \"duration\": 3600\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/videos/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos/{{videoId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "{{videoId}}"] }
           }
         },
         {
           "name": "Delete Video",
           "request": {
             "method": "DELETE",
-            "url": { "raw": "{{baseUrl}}/api/v1/videos/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "1"] }
+            "url": { "raw": "{{baseUrl}}/api/v1/videos/{{videoId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "videos", "{{videoId}}"] }
           }
         }
       ]
@@ -303,6 +306,18 @@
           "request": {
             "method": "DELETE",
             "url": { "raw": "{{baseUrl}}/api/v1/comments/{{commentId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "comments", "{{commentId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete Article",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "articles", "{{articleId}}"] }
           }
         }
       ]
