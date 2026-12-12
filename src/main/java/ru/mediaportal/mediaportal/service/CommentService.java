@@ -7,14 +7,13 @@ import ru.mediaportal.mediaportal.document.Reply;
 import ru.mediaportal.mediaportal.dto.CommentRequest;
 import ru.mediaportal.mediaportal.dto.CommentResponse;
 import ru.mediaportal.mediaportal.dto.ReplyRequest;
-import ru.mediaportal.mediaportal.dto.ReplyResponse;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
+import ru.mediaportal.mediaportal.mapper.CommentMapper;
 import ru.mediaportal.mediaportal.repository.ArticleRepository;
 import ru.mediaportal.mediaportal.repository.CommentRepository;
 import ru.mediaportal.mediaportal.repository.PodcastRepository;
 import ru.mediaportal.mediaportal.repository.VideoRepository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,21 +25,13 @@ public class CommentService {
     private final ArticleRepository articleRepository;
     private final VideoRepository videoRepository;
     private final PodcastRepository podcastRepository;
+    private final CommentMapper commentMapper;
 
     public CommentResponse create(CommentRequest request) {
         validateContentExists(request.contentType(), request.contentId());
 
-        Comment comment = new Comment();
-        comment.setContentType(request.contentType());
-        comment.setContentId(request.contentId());
-        comment.setAuthor(request.author());
-        comment.setText(request.text());
-        comment.setCreatedAt(LocalDateTime.now());
-        if (request.metadata() != null) {
-            comment.setMetadata(request.metadata());
-        }
-
-        return toResponse(commentRepository.save(comment));
+        Comment comment = commentMapper.toDocument(request);
+        return commentMapper.toResponse(commentRepository.save(comment));
     }
 
     public List<CommentResponse> getByContent(String contentType, Long contentId) {
@@ -49,7 +40,7 @@ public class CommentService {
 
         return commentRepository.findByContentTypeAndContentIdOrderByCreatedAtDesc(normalizedType, contentId)
                 .stream()
-                .map(this::toResponse)
+                .map(commentMapper::toResponse)
                 .toList();
     }
 
@@ -57,7 +48,7 @@ public class CommentService {
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Комментарий с id " + commentId + " не найден"));
 
-        Reply newReply = new Reply(request.author(), request.text(), LocalDateTime.now());
+        Reply newReply = commentMapper.toReply(request);
 
         if (parentReplyId == null || parentReplyId.isBlank()) {
             comment.getReplies().add(newReply);
@@ -67,7 +58,7 @@ public class CommentService {
             parent.getReplies().add(newReply);
         }
 
-        return toResponse(commentRepository.save(comment));
+        return commentMapper.toResponse(commentRepository.save(comment));
     }
 
     public void delete(String commentId) {
@@ -100,27 +91,5 @@ public class CommentService {
             }
         }
         return Optional.empty();
-    }
-
-    private CommentResponse toResponse(Comment comment) {
-        return new CommentResponse(
-                comment.getId(),
-                comment.getContentType(),
-                comment.getContentId(),
-                comment.getAuthor(),
-                comment.getText(),
-                comment.getCreatedAt(),
-                comment.getMetadata(),
-                mapReplies(comment.getReplies())
-        );
-    }
-
-    private List<ReplyResponse> mapReplies(List<Reply> replies) {
-        if (replies == null) {
-            return List.of();
-        }
-        return replies.stream()
-                .map(r -> new ReplyResponse(r.getId(), r.getAuthor(), r.getText(), r.getCreatedAt(), mapReplies(r.getReplies())))
-                .toList();
     }
 }

@@ -93,6 +93,18 @@ docker compose down -v
 - PostgreSQL 17 — порт `5432`, база данных `media_portal`.
 - MongoDB 7 — порт `27017`.
 
+Адрес PostgreSQL зависит от того, где запущены приложение и база данных.
+
+| Приложение | PostgreSQL | Адрес для подключения |
+|---|---|---|
+| На компьютере | На компьютере | `localhost:5432` |
+| На компьютере | В Docker Compose | `localhost:5433` |
+| В Docker Compose | В Docker Compose | `postgres:5432` |
+
+Чтобы запустить только базы в Docker, выполните `docker compose up -d postgres mongodb`.
+Перед локальным запуском приложения задайте `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/media_portal`.
+При запуске всего проекта через Compose адрес уже задан в `docker-compose.yml`.
+
 ### 2. Настройка окружения
 
 При необходимости переопределите переменные окружения:

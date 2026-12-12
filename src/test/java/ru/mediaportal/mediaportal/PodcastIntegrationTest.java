@@ -1,5 +1,8 @@
 package ru.mediaportal.mediaportal;
 
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +37,29 @@ class PodcastIntegrationTest {
 
     @Autowired
     private PodcastService podcastService;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
+
+    @Test
+    void getAll_ShouldLoadPodcastsAndEpisodesInOneQuery() {
+        PodcastEpisodeRequest episode = new PodcastEpisodeRequest(1, "Выпуск", "https://example.com/1.mp3", 60);
+        PodcastResponse first = podcastService.create(new PodcastRequest("Первый", List.of(episode)));
+        PodcastResponse second = podcastService.create(new PodcastRequest("Второй", List.of(episode)));
+        PodcastResponse empty = podcastService.create(new PodcastRequest("Без выпусков", List.of()));
+
+        Statistics stats = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        boolean previouslyEnabled = stats.isStatisticsEnabled();
+        stats.setStatisticsEnabled(true);
+        try {
+            long before = stats.getPrepareStatementCount();
+            List<PodcastResponse> podcasts = podcastService.getAll();
+            assertEquals(1L, stats.getPrepareStatementCount() - before);
+            assertTrue(podcasts.containsAll(List.of(first, second, empty)));
+        } finally {
+            stats.setStatisticsEnabled(previouslyEnabled);
+        }
+    }
 
     @Test
     void shouldCreateAndRetrievePodcastWithEpisodesInRealDatabase() {

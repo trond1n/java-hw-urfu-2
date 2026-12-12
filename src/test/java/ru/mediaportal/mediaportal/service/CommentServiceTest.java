@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.mediaportal.mediaportal.document.Comment;
 import ru.mediaportal.mediaportal.document.Reply;
@@ -12,8 +13,10 @@ import ru.mediaportal.mediaportal.dto.CommentResponse;
 import ru.mediaportal.mediaportal.dto.ReplyRequest;
 import ru.mediaportal.mediaportal.dto.ReplyResponse;
 import ru.mediaportal.mediaportal.exception.ResourceNotFoundException;
+import ru.mediaportal.mediaportal.mapper.CommentMapper;
 import ru.mediaportal.mediaportal.repository.ArticleRepository;
 import ru.mediaportal.mediaportal.repository.CommentRepository;
+import ru.mediaportal.mediaportal.repository.PodcastRepository;
 import ru.mediaportal.mediaportal.repository.VideoRepository;
 
 import java.time.LocalDateTime;
@@ -36,6 +39,12 @@ class CommentServiceTest {
 
     @Mock
     private VideoRepository videoRepository;
+
+    @Mock
+    private PodcastRepository podcastRepository;
+
+    @Spy
+    private CommentMapper commentMapper;
 
     @InjectMocks
     private CommentService commentService;
